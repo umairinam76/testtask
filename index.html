@@ -5,6 +5,7 @@
   <title>Trial</title>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-capsule" viewBox="0 0 16 16"><path d="M1.828 8.9 8.9 1.827a4 4 0 1 1 5.657 5.657l-7.07 7.071A4 4 0 1 1 1.827 8.9Zm9.128.771 2.893-2.893a3 3 0 1 0-4.243-4.242L6.713 5.429z"/></svg>'>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -13,6 +14,7 @@
 
   <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"></script>
+
   <!-- Existing deps kept as-is. No new dependencies added. -->
   <script crossorigin="anonymous" async
     src="https://cdn.jsdelivr.net/npm/@msgpack/msgpack@3.0.0-beta1/dist.es5+umd/msgpack.min.js"></script>
@@ -23,42 +25,247 @@
   <script defer src="business.js"></script>
 
   <style>
+    :root {
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-2: rgba(255, 255, 255, 0.06);
+      --stroke: rgba(255, 255, 255, 0.08);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+    }
+
     html,
     body {
       height: 100%;
     }
 
     body {
-      max-height: 100vh;
       overflow: auto;
+      /* Mature dark background with subtle depth */
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(13, 110, 253, 0.18), transparent 55%),
+        radial-gradient(900px 600px at 90% 20%, rgba(111, 66, 193, 0.16), transparent 55%),
+        radial-gradient(900px 600px at 30% 90%, rgba(32, 201, 151, 0.10), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
     }
 
-    /* Small UX polish */
+    /* App shell */
+    .app-shell {
+      min-height: calc(100vh - 2rem);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+      border-right: 1px solid var(--stroke);
+      min-height: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 1rem 1rem;
+      border-bottom: 1px solid var(--stroke);
+      text-decoration: none;
+      color: inherit;
+      user-select: none;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(13, 110, 253, 0.35), rgba(111, 66, 193, 0.30));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-soft);
+      transform: translateZ(0);
+    }
+
+    .brand-title {
+      line-height: 1.05;
+    }
+
+    .brand-title strong {
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-title span {
+      display: block;
+      font-size: 0.85rem;
+      opacity: 0.75;
+    }
+
+    /* Main content surface */
+    .content {
+      padding: 1.25rem;
+      animation: pageIn 520ms cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .content-card {
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .content-card-header {
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid var(--stroke);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.02));
+    }
+
+    .content-card-header h1 {
+      font-size: 1.05rem;
+      margin: 0;
+      letter-spacing: 0.2px;
+    }
+
+    .content-card-body {
+      padding: 1.1rem;
+    }
+
+    /* Subtle interactions */
+    .btn,
+    .form-control,
+    .form-select,
+    .input-group-text {
+      transition: transform 140ms ease, box-shadow 160ms ease, border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn:active {
+      transform: translateY(0px);
+      box-shadow: none;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      box-shadow: 0 0 0 0.18rem rgba(13, 110, 253, 0.18);
+      border-color: rgba(13, 110, 253, 0.55);
+    }
+
+    /* Helpers */
     .help-text {
-      opacity: 0.85;
+      opacity: 0.78;
       font-size: 0.9rem;
     }
 
     .list-editor-row {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 0.5rem;
+      gap: 0.55rem;
       align-items: center;
+    }
+
+    /* Make toast container feel integrated */
+    toast-container.toast-container {
+      pointer-events: none;
+    }
+
+    toast-container .toast {
+      pointer-events: auto;
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+      animation: toastIn 260ms ease both;
+    }
+
+    @keyframes pageIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Responsive: sidebar becomes top bar-ish */
+    @media (max-width: 991.98px) {
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--stroke);
+      }
+
+      .content {
+        padding: 1rem;
+      }
     }
   </style>
 </head>
 
 <body class="container py-3">
-  <div class="row g-3">
-    <nav class="col-12 col-md-3 col-lg-2 d-flex flex-column gap-2">
-      <a href="#" class="btn text-decoration-none">
-        <span class="fs-3">Trial</span>
-      </a>
-    </nav>
-    <div class="col-12 col-md-9 col-lg-10">
-      <business-application></business-application>
+  <div class="app-shell">
+    <div class="row g-0">
+      <nav class="col-12 col-lg-3 col-xl-2 sidebar">
+        <a href="#" class="brand">
+          <div class="brand-badge">
+            <i class="bi bi-capsule fs-5"></i>
+          </div>
+          <div class="brand-title">
+            <strong>Trial</strong>
+            <span>Application Portal</span>
+          </div>
+        </a>
+
+        <div class="p-3">
+          <div class="help-text">
+            Submit your business application, manage pharmacies, and maintain pharmacist details.
+          </div>
+        </div>
+      </nav>
+
+      <main class="col-12 col-lg-9 col-xl-10 content">
+        <div class="content-card">
+          <div class="content-card-header">
+            <h1><i class="bi bi-clipboard-check me-2"></i>Business Application</h1>
+            <div class="help-text d-none d-md-block">
+              Fields validate as you type · No extra plugins
+            </div>
+          </div>
+          <div class="content-card-body">
+            <business-application></business-application>
+          </div>
+        </div>
+      </main>
     </div>
   </div>
+
   <toast-container></toast-container>
 </body>
 

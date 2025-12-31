@@ -10,7 +10,7 @@ const contact_fields = {
     label: "Telephone",
     type: "tel",
     autocomplete: "tel",
-    pattern: "^(0|\+?44)7\d{9}$|^(0|\+?44)1\d{8,9}$"
+pattern: "^(0|\\+?44)7\\d{9}$|^(0|\\+?44)1\\d{8,9}$"
   }
 };
 
